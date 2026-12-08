@@ -5,20 +5,34 @@ const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
+
+// Allow both polling and websocket transports for maximum mobile/proxy compatibility
 const io = new Server(server, {
-  cors: { origin: "*" },
-  pingTimeout: 20000,
+  cors: { origin: "*", methods: ["GET", "POST"] },
+  transports: ["polling", "websocket"],
+  allowEIO3: true,
+  pingTimeout: 25000,
   pingInterval: 10000
 });
 
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/health", (req, res) => res.status(200).send("OK"));
 
-// Queue of waiting users: { socket, interests: string[], joinedAt: number }
 let waitingQueue = [];
 
+function getOnlineCount() {
+  return io.sockets.sockets.size;
+}
+
+function broadcastOnlineCount() {
+  const count = getOnlineCount();
+  io.emit("online_count", count);
+}
+
 function cleanQueue() {
-  waitingQueue = waitingQueue.filter((item) => item.socket && item.socket.connected && !item.socket.partner);
+  waitingQueue = waitingQueue.filter(
+    (item) => item.socket && item.socket.connected && !item.socket.partner
+  );
 }
 
 function removeFromQueue(socketId) {
@@ -27,10 +41,6 @@ function removeFromQueue(socketId) {
 
 function getSharedInterests(listA, listB) {
   return listA.filter((tag) => listB.includes(tag));
-}
-
-function broadcastOnlineCount() {
-  io.emit("online_count", io.engine.clientsCount);
 }
 
 function connectUsers(userA, userB, commonTags = []) {
@@ -51,7 +61,7 @@ function runMatchmaker() {
   const now = Date.now();
   const matchedIds = new Set();
 
-  // Pass 1: Match users who share at least one interest tag
+  // Pass 1: Match users with shared interest tags
   for (let i = 0; i < waitingQueue.length; i++) {
     const userA = waitingQueue[i];
     if (matchedIds.has(userA.socket.id) || userA.interests.length === 0) continue;
@@ -70,13 +80,13 @@ function runMatchmaker() {
     }
   }
 
-  // Pass 2: Pair any remaining users if they have no tags OR have waited >= 3 seconds
+  // Pass 2: Pair any remaining users (immediately if no tags, or after 2 seconds)
   const remaining = waitingQueue.filter((u) => !matchedIds.has(u.socket.id));
   let pendingUser = null;
 
   for (const user of remaining) {
-    const waitedLongEnough = user.interests.length === 0 || (now - user.joinedAt >= 3000);
-    if (!waitedLongEnough) continue;
+    const ready = user.interests.length === 0 || now - user.joinedAt >= 2000;
+    if (!ready) continue;
 
     if (!pendingUser) {
       pendingUser = user;
@@ -87,11 +97,16 @@ function runMatchmaker() {
   }
 }
 
-// Continuously check and pair waiting users every 1.5 seconds
-setInterval(runMatchmaker, 1500);
+setInterval(runMatchmaker, 1000);
+setInterval(broadcastOnlineCount, 5000);
 
 io.on("connection", (socket) => {
+  console.log("User connected:", socket.id, "Total:", getOnlineCount());
   broadcastOnlineCount();
+
+  socket.on("get_online_count", () => {
+    socket.emit("online_count", getOnlineCount());
+  });
 
   socket.on("find_stranger", (rawInterests) => {
     if (socket.partner) {
@@ -109,8 +124,6 @@ io.on("connection", (socket) => {
 
     waitingQueue.push({ socket, interests, joinedAt: Date.now() });
     socket.emit("waiting", { interests });
-
-    // Run matchmaker immediately on join
     runMatchmaker();
   });
 
@@ -138,5 +151,6 @@ io.on("connection", (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server listening on 0.0.0.0:${PORT}`);
+});
