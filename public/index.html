@@ -58,11 +58,42 @@
   </header>
 
   <!-- AD BANNER SLOT: Replace the placeholder div below with your Adsterra / Monetag / PropellerAds script -->
-  <div id="ad-banner-slot">
-    <div class="ad-placeholder">
-      Ad Space (728x90 / Responsive Banner) — Paste your ad network code inside #ad-banner-slot
-    </div>
-  </div>
+    <!-- RESPONSIVE AD BANNER SLOT (Auto-switches 728x90 Desktop / 320x50 Mobile) -->
+  <div id="ad-banner-slot"></div>
+  <script>
+    (function loadResponsiveAd() {
+      const adSlot = document.getElementById("ad-banner-slot");
+      const isMobile = window.innerWidth < 768;
+
+      // Replace these two keys and script URLs with your actual Adsterra unit details
+      const adConfig = isMobile
+        ? {
+            key: "ee50dbe4af4323c3a35078b19ac53b27",
+            width: 320,
+            height: 50,
+            scriptSrc: "https://highperformanceformat.com"
+          }
+        : {
+            key: "08c2fe4af6a8e8c87b6be3ff71548f60",
+            width: 728,
+            height: 90,
+            scriptSrc: "https://highperformanceformat.com"
+          };
+
+      window.atOptions = {
+        key: adConfig.key,
+        format: "iframe",
+        height: adConfig.height,
+        width: adConfig.width,
+        params: {}
+      };
+
+      const adScript = document.createElement("script");
+      adScript.type = "text/javascript";
+      adScript.src = adConfig.scriptSrc;
+      adSlot.appendChild(adScript);
+    })();
+  </script>
 
   <div id="interests-section">
     <div class="input-row">
