@@ -5,12 +5,21 @@ const path = require("path");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  cors: { origin: "*" },
+  pingTimeout: 20000,
+  pingInterval: 10000
+});
 
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/health", (req, res) => res.status(200).send("OK"));
 
+// Queue of waiting users: { socket, interests: string[], joinedAt: number }
 let waitingQueue = [];
+
+function cleanQueue() {
+  waitingQueue = waitingQueue.filter((item) => item.socket && item.socket.connected && !item.socket.partner);
+}
 
 function removeFromQueue(socketId) {
   waitingQueue = waitingQueue.filter((item) => item.socket.id !== socketId);
@@ -24,8 +33,64 @@ function broadcastOnlineCount() {
   io.emit("online_count", io.engine.clientsCount);
 }
 
+function connectUsers(userA, userB, commonTags = []) {
+  removeFromQueue(userA.socket.id);
+  removeFromQueue(userB.socket.id);
+
+  userA.socket.partner = userB.socket.id;
+  userB.socket.partner = userA.socket.id;
+
+  userA.socket.emit("matched", { commonTags });
+  userB.socket.emit("matched", { commonTags });
+}
+
+function runMatchmaker() {
+  cleanQueue();
+  if (waitingQueue.length < 2) return;
+
+  const now = Date.now();
+  const matchedIds = new Set();
+
+  // Pass 1: Match users who share at least one interest tag
+  for (let i = 0; i < waitingQueue.length; i++) {
+    const userA = waitingQueue[i];
+    if (matchedIds.has(userA.socket.id) || userA.interests.length === 0) continue;
+
+    for (let j = i + 1; j < waitingQueue.length; j++) {
+      const userB = waitingQueue[j];
+      if (matchedIds.has(userB.socket.id) || userB.interests.length === 0) continue;
+
+      const shared = getSharedInterests(userA.interests, userB.interests);
+      if (shared.length > 0) {
+        matchedIds.add(userA.socket.id);
+        matchedIds.add(userB.socket.id);
+        connectUsers(userA, userB, shared);
+        break;
+      }
+    }
+  }
+
+  // Pass 2: Pair any remaining users if they have no tags OR have waited >= 3 seconds
+  const remaining = waitingQueue.filter((u) => !matchedIds.has(u.socket.id));
+  let pendingUser = null;
+
+  for (const user of remaining) {
+    const waitedLongEnough = user.interests.length === 0 || (now - user.joinedAt >= 3000);
+    if (!waitedLongEnough) continue;
+
+    if (!pendingUser) {
+      pendingUser = user;
+    } else {
+      connectUsers(pendingUser, user, []);
+      pendingUser = null;
+    }
+  }
+}
+
+// Continuously check and pair waiting users every 1.5 seconds
+setInterval(runMatchmaker, 1500);
+
 io.on("connection", (socket) => {
-  // Broadcast updated live user count
   broadcastOnlineCount();
 
   socket.on("find_stranger", (rawInterests) => {
@@ -42,46 +107,11 @@ io.on("connection", (socket) => {
       ? [...new Set(rawInterests.map((t) => String(t).trim().toLowerCase()).filter(Boolean))].slice(0, 10)
       : [];
 
-    let matchIndex = -1;
-    let commonTags = [];
+    waitingQueue.push({ socket, interests, joinedAt: Date.now() });
+    socket.emit("waiting", { interests });
 
-    if (interests.length > 0) {
-      for (let i = 0; i < waitingQueue.length; i++) {
-        const candidate = waitingQueue[i];
-        if (!candidate.socket.connected) continue;
-        const shared = getSharedInterests(interests, candidate.interests);
-        if (shared.length > 0) {
-          matchIndex = i;
-          commonTags = shared;
-          break;
-        }
-      }
-    }
-
-    if (matchIndex === -1 && waitingQueue.length > 0) {
-      for (let i = 0; i < waitingQueue.length; i++) {
-        const candidate = waitingQueue[i];
-        if (!candidate.socket.connected) continue;
-        if (interests.length === 0 || candidate.interests.length === 0 || Date.now() - candidate.joinedAt > 3000) {
-          matchIndex = i;
-          break;
-        }
-      }
-    }
-
-    if (matchIndex !== -1) {
-      const matchedItem = waitingQueue.splice(matchIndex, 1)[0];
-      const partner = matchedItem.socket;
-
-      socket.partner = partner.id;
-      partner.partner = socket.id;
-
-      socket.emit("matched", { commonTags });
-      partner.emit("matched", { commonTags });
-    } else {
-      waitingQueue.push({ socket, interests, joinedAt: Date.now() });
-      socket.emit("waiting", { interests });
-    }
+    // Run matchmaker immediately on join
+    runMatchmaker();
   });
 
   socket.on("send_message", (msg) => {
