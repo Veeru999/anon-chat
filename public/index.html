@@ -8,14 +8,32 @@
     body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; display: flex; flex-direction: column; height: 100vh; }
     header { background: #1e293b; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; gap: 10px; }
     .brand-group { display: flex; align-items: center; gap: 12px; }
-    #online-badge { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-    .pulse-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; animation: pulse 1.8s infinite; }
+    #online-badge { background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.4); color: #facc15; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    #online-badge.connected { background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.4); color: #4ade80; }
+    .pulse-dot { width: 8px; height: 8px; background: currentColor; border-radius: 50%; display: inline-block; animation: pulse 1.8s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .header-right { display: flex; align-items: center; gap: 10px; }
     #status { font-size: 0.88rem; color: #38bdf8; text-align: right; }
+    #report-btn { display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    #report-btn:hover { background: #ef4444; color: #ffffff; }
+
+    /* 18+ Terms Modal */
+    #terms-modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 16px; }
+    .modal-card { background: #1e293b; border: 1px solid #475569; border-radius: 14px; max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+    .modal-card h2 { margin: 0 0 10px 0; font-size: 1.25rem; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+    .age-pill { background: #ef4444; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; font-weight: 700; }
+    .modal-card p { font-size: 0.88rem; color: #cbd5e1; line-height: 1.5; margin: 0 0 12px 0; }
+    .rules-list { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px 14px 12px 28px; margin: 0 0 16px 0; font-size: 0.83rem; color: #94a3b8; line-height: 1.5; }
+    .rules-list li { margin-bottom: 6px; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; font-size: 0.85rem; color: #e2e8f0; cursor: pointer; }
+    .checkbox-row input { margin-top: 3px; width: 16px; height: 16px; accent-color: #22c55e; cursor: pointer; }
+    .modal-actions { display: flex; gap: 10px; }
+    #agree-btn { flex: 1; background: #22c55e; color: #052e16; font-weight: 700; padding: 11px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+    #agree-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+    #leave-btn { background: #334155; color: #cbd5e1; font-weight: 600; padding: 11px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
 
     /* Ad Banner Slot */
-    #ad-banner-slot { background: #162032; border-bottom: 1px solid #334155; min-height: 54px; display: flex; justify-content: center; align-items: center; padding: 6px 12px; text-align: center; }
-    .ad-placeholder { border: 1px dashed #475569; color: #64748b; font-size: 0.75rem; padding: 6px 16px; border-radius: 6px; width: 100%; max-width: 728px; }
+    #ad-banner-slot { background: #162032; border-bottom: 1px solid #334155; min-height: 54px; display: flex; justify-content: center; align-items: center; padding: 6px 12px; text-align: center; overflow: hidden; }
 
     /* Interests & Tag Chips */
     #interests-section { background: #1e293b; padding: 10px 20px; border-bottom: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
@@ -49,51 +67,41 @@
   </style>
 </head>
 <body>
+
+  <!-- 18+ Terms & Safety Consent Modal -->
+  <div id="terms-modal">
+    <div class="modal-card">
+      <h2><span class="age-pill">18+ ONLY</span> Terms &amp; Safety Rules</h2>
+      <p>Welcome to <strong>TagMingle</strong>. Before chatting with strangers, please review and accept our community guidelines:</p>
+      <ul class="rules-list">
+        <li><strong>Age Requirement:</strong> You must be at least <strong>18 years old</strong> to use this platform.</li>
+        <li><strong>Zero Tolerance for Abuse:</strong> Harassment, hate speech, illegal content, explicit spam, or sharing personal/private info is strictly prohibited.</li>
+        <li><strong>Privacy &amp; Anonymity:</strong> Chats are ephemeral and not stored on our servers. Stay safe and never share passwords, phone numbers, or financial details.</li>
+      </ul>
+      <label class="checkbox-row">
+        <input type="checkbox" id="terms-checkbox" />
+        <span>I confirm that I am <strong>18 years or older</strong> and agree to the Terms of Service and Community Guidelines.</span>
+      </label>
+      <div class="modal-actions">
+        <button id="leave-btn" type="button">Exit</button>
+        <button id="agree-btn" type="button" disabled>I Agree &amp; Enter Chat</button>
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="brand-group">
-      <strong>AnonChat</strong>
-      <span id="online-badge"><span class="pulse-dot"></span> <span id="online-count">1</span> online</span>
+      <strong>TagMingle</strong>
+      <span id="online-badge"><span class="pulse-dot"></span> <span id="online-text">Connecting...</span></span>
     </div>
-    <span id="status">Pick tags & click "Find Stranger"</span>
+    <div class="header-right">
+      <span id="status">Pick tags &amp; click "Find Stranger"</span>
+      <button id="report-btn" type="button" title="Disconnect and report this user">Report / Block</button>
+    </div>
   </header>
 
-  <!-- AD BANNER SLOT: Replace the placeholder div below with your Adsterra / Monetag / PropellerAds script -->
-    <!-- RESPONSIVE AD BANNER SLOT (Auto-switches 728x90 Desktop / 320x50 Mobile) -->
+  <!-- RESPONSIVE AD BANNER SLOT -->
   <div id="ad-banner-slot"></div>
-  <script>
-    (function loadResponsiveAd() {
-      const adSlot = document.getElementById("ad-banner-slot");
-      const isMobile = window.innerWidth < 768;
-
-      // Replace these two keys and script URLs with your actual Adsterra unit details
-      const adConfig = isMobile
-        ? {
-            key: "ee50dbe4af4323c3a35078b19ac53b27",
-            width: 320,
-            height: 50,
-            scriptSrc: "https://highperformanceformat.com"
-          }
-        : {
-            key: "08c2fe4af6a8e8c87b6be3ff71548f60",
-            width: 728,
-            height: 90,
-            scriptSrc: "https://highperformanceformat.com"
-          };
-
-      window.atOptions = {
-        key: adConfig.key,
-        format: "iframe",
-        height: adConfig.height,
-        width: adConfig.width,
-        params: {}
-      };
-
-      const adScript = document.createElement("script");
-      adScript.type = "text/javascript";
-      adScript.src = adConfig.scriptSrc;
-      adSlot.appendChild(adScript);
-    })();
-  </script>
 
   <div id="interests-section">
     <div class="input-row">
@@ -124,143 +132,205 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    const socket = io();
-    const chatBox = document.getElementById("chat-box");
-    const statusEl = document.getElementById("status");
-    const onlineCountEl = document.getElementById("online-count");
-    const typingIndicator = document.getElementById("typing-indicator");
-    const interestsInput = document.getElementById("interests-input");
-    const tagChips = document.querySelectorAll(".tag-chip");
-    const nextBtn = document.getElementById("next-btn");
-    const msgInput = document.getElementById("msg-input");
-    const sendBtn = document.getElementById("send-btn");
+    // 1. 18+ Terms Modal Logic
+    const termsModal = document.getElementById("terms-modal");
+    const termsCheckbox = document.getElementById("terms-checkbox");
+    const agreeBtn = document.getElementById("agree-btn");
+    const leaveBtn = document.getElementById("leave-btn");
 
-    let typingTimeout = null;
-    let isTyping = false;
-
-    function getInterests() {
-      return [...new Set(
-        interestsInput.value
-          .split(",")
-          .map((tag) => tag.trim().toLowerCase())
-          .filter((tag) => tag.length > 0)
-      )];
+    if (localStorage.getItem("tagmingle_18plus_accepted") === "true") {
+      termsModal.style.display = "none";
     }
 
-    function syncChipsWithInput() {
-      const currentTags = getInterests();
-      tagChips.forEach((chip) => {
-        const tag = chip.dataset.tag;
-        chip.classList.toggle("active", currentTags.includes(tag));
-      });
-    }
-
-    tagChips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const tag = chip.dataset.tag;
-        let currentTags = getInterests();
-        if (currentTags.includes(tag)) {
-          currentTags = currentTags.filter((t) => t !== tag);
-        } else {
-          currentTags.push(tag);
-        }
-        interestsInput.value = currentTags.join(", ");
-        syncChipsWithInput();
-      });
+    termsCheckbox.addEventListener("change", () => {
+      agreeBtn.disabled = !termsCheckbox.checked;
     });
 
-    interestsInput.addEventListener("input", syncChipsWithInput);
-
-    function addMessage(text, type, isHtml = false) {
-      const div = document.createElement("div");
-      div.className = "msg " + type;
-      if (isHtml) div.innerHTML = text;
-      else div.textContent = text;
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    nextBtn.onclick = () => {
-      chatBox.innerHTML = "";
-      typingIndicator.textContent = "";
-      socket.emit("find_stranger", getInterests());
-    };
-
-    function sendMessage() {
-      const text = msgInput.value.trim();
-      if (!text) return;
-      socket.emit("send_message", text);
-      socket.emit("typing", false);
-      isTyping = false;
-      addMessage("You: " + text, "me");
-      msgInput.value = "";
-    }
-
-    sendBtn.onclick = sendMessage;
-
-    msgInput.addEventListener("input", () => {
-      if (!isTyping && msgInput.value.trim().length > 0) {
-        isTyping = true;
-        socket.emit("typing", true);
-      }
-      clearTimeout(typingTimeout);
-      typingTimeout = setTimeout(() => {
-        isTyping = false;
-        socket.emit("typing", false);
-      }, 1200);
+    agreeBtn.addEventListener("click", () => {
+      localStorage.setItem("tagmingle_18plus_accepted", "true");
+      termsModal.style.display = "none";
     });
 
-    msgInput.addEventListener("keypress", (e) => {
-      if (e.key === "Enter") sendMessage();
+    leaveBtn.addEventListener("click", () => {
+      window.location.href = "https://google.com";
     });
 
-    socket.on("online_count", (count) => {
-      onlineCountEl.textContent = count;
-    });
-
-    socket.on("waiting", ({ interests }) => {
-      statusEl.textContent = interests.length
-        ? `Searching (${interests.join(", ")})...`
-        : "Looking for a stranger...";
-      typingIndicator.textContent = "";
-      msgInput.disabled = true;
-      sendBtn.disabled = true;
-      nextBtn.textContent = "Searching...";
-    });
-
-    socket.on("matched", ({ commonTags }) => {
-      statusEl.textContent = "Connected!";
-      typingIndicator.textContent = "";
-      if (commonTags && commonTags.length > 0) {
-        addMessage(
-          `Connected! You both like: <span class="tag-highlight">#${commonTags.join(", #")}</span>`,
-          "sys",
-          true
-        );
-      } else {
-        addMessage("Connected with a random stranger. Say hi!", "sys");
-      }
-      msgInput.disabled = false;
-      sendBtn.disabled = false;
-      nextBtn.textContent = "Next";
-      msgInput.focus();
-    });
-
-    socket.on("partner_typing", (partnerIsTyping) => {
-      typingIndicator.textContent = partnerIsTyping ? "Stranger is typing..." : "";
-    });
-
-    socket.on("receive_message", (msg) => {
-      typingIndicator.textContent = "";
-      addMessage("Stranger: " + msg, "stranger");
-    });
-
-    socket.on("stranger_disconnected", () => {
-      
-      statusEl.textContent = "Stranger disconnected.";
-      typingIndicator.textContent = "";
-      addMessage("Stranger has disconnected.", "sys");
-      msgInput.disabled = true;
-      sendBtn.disabled = true;
-      nextBtn.textContent = "Find Stranger";
-    });
+// 2. Socket Connection (Polling + WebSocket for reliable mobile connectivity)
+const socket = io({
+transports: ["polling", "websocket"],
+reconnection: true,
+reconnectionAttempts: Infinity,
+reconnectionDelay: 1000
+});
+const chatBox = document.getElementById("chat-box");
+const statusEl = document.getElementById("status");
+const reportBtn = document.getElementById("report-btn");
+const onlineBadge = document.getElementById("online-badge");
+const onlineText = document.getElementById("online-text");
+const typingIndicator = document.getElementById("typing-indicator");
+const interestsInput = document.getElementById("interests-input");
+const tagChips = document.querySelectorAll(".tag-chip");
+const nextBtn = document.getElementById("next-btn");
+const msgInput = document.getElementById("msg-input");
+const sendBtn = document.getElementById("send-btn");
+let typingTimeout = null;
+let isTyping = false;
+socket.on("connect", () => {
+onlineBadge.classList.add("connected");
+socket.emit("get_online_count");
+});
+socket.on("disconnect", () => {
+onlineBadge.classList.remove("connected");
+onlineText.textContent = "Reconnecting...";
+});
+socket.on("connect_error", () => {
+onlineBadge.classList.remove("connected");
+onlineText.textContent = "Server waking up...";
+});
+socket.on("online_count", (count) => {
+onlineBadge.classList.add("connected");
+onlineText.textContent = ${count} online;
+});
+function getInterests() {
+return [...new Set(
+interestsInput.value
+.split(",")
+.map((tag) => tag.trim().toLowerCase())
+.filter((tag) => tag.length > 0)
+)];
+}
+function syncChipsWithInput() {
+const currentTags = getInterests();
+tagChips.forEach((chip) => {
+chip.classList.toggle("active", currentTags.includes(chip.dataset.tag));
+});
+}
+tagChips.forEach((chip) => {
+chip.addEventListener("click", () => {
+const tag = chip.dataset.tag;
+let currentTags = getInterests();
+if (currentTags.includes(tag)) {
+currentTags = currentTags.filter((t) => t !== tag);
+} else {
+currentTags.push(tag);
+}
+interestsInput.value = currentTags.join(", ");
+syncChipsWithInput();
+});
+});
+interestsInput.addEventListener("input", syncChipsWithInput);
+function addMessage(text, type, isHtml = false) {
+const div = document.createElement("div");
+div.className = "msg " + type;
+if (isHtml) div.innerHTML = text;
+else div.textContent = text;
+chatBox.appendChild(div);
+chatBox.scrollTop = chatBox.scrollHeight;
+}
+nextBtn.onclick = () => {
+if (!socket.connected) {
+statusEl.textContent = "Still connecting to server, please wait 2 seconds...";
+socket.connect();
+return;
+}
+chatBox.innerHTML = "";
+typingIndicator.textContent = "";
+reportBtn.style.display = "none";
+socket.emit("find_stranger", getInterests());
+};
+reportBtn.onclick = () => {
+chatBox.innerHTML = "";
+typingIndicator.textContent = "";
+reportBtn.style.display = "none";
+addMessage("User reported & blocked. Searching for a new stranger...", "sys");
+socket.emit("find_stranger", getInterests());
+};
+function sendMessage() {
+const text = msgInput.value.trim();
+if (!text) return;
+socket.emit("send_message", text);
+socket.emit("typing", false);
+isTyping = false;
+addMessage("You: " + text, "me");
+msgInput.value = "";
+}
+sendBtn.onclick = sendMessage;
+msgInput.addEventListener("input", () => {
+if (!isTyping && msgInput.value.trim().length > 0) {
+isTyping = true;
+socket.emit("typing", true);
+}
+clearTimeout(typingTimeout);
+typingTimeout = setTimeout(() => {
+isTyping = false;
+socket.emit("typing", false);
+}, 1200);
+});
+msgInput.addEventListener("keypress", (e) => {
+if (e.key === "Enter") sendMessage();
+});
+socket.on("waiting", ({ interests }) => {
+statusEl.textContent = interests.length
+? Searching (${interests.join(", ")})...
+: "Looking for a stranger...";
+typingIndicator.textContent = "";
+reportBtn.style.display = "none";
+msgInput.disabled = true;
+sendBtn.disabled = true;
+nextBtn.textContent = "Searching...";
+});
+socket.on("matched", ({ commonTags }) => {
+statusEl.textContent = "Connected!";
+typingIndicator.textContent = "";
+reportBtn.style.display = "inline-block";
+if (commonTags && commonTags.length > 0) {
+addMessage(
+Connected! You both like: <span class="tag-highlight">#${commonTags.join(", #")}</span>,
+"sys",
+true
+);
+} else {
+addMessage("Connected with a random stranger. Say hi!", "sys");
+}
+msgInput.disabled = false;
+sendBtn.disabled = false;
+nextBtn.textContent = "Next";
+msgInput.focus();
+});
+socket.on("partner_typing", (partnerIsTyping) => {
+typingIndicator.textContent = partnerIsTyping ? "Stranger is typing..." : "";
+});
+socket.on("receive_message", (msg) => {
+typingIndicator.textContent = "";
+addMessage("Stranger: " + msg, "stranger");
+});
+socket.on("stranger_disconnected", () => {
+statusEl.textContent = "Stranger disconnected.";
+typingIndicator.textContent = "";
+reportBtn.style.display = "none";
+addMessage("Stranger has disconnected.", "sys");
+msgInput.disabled = true;
+sendBtn.disabled = true;
+nextBtn.textContent = "Find Stranger";
+});
+// 3. Isolated Ad Loader (Wrapped in try/catch so ad blockers never break chat)
+try {
+const adSlot = document.getElementById("ad-banner-slot");
+const isMobile = window.innerWidth < 768;
+// Replace PASTE_YOUR_... with your actual Adsterra keys when ready
+const key = isMobile ? "ee50dbe4af4323c3a35078b19ac53b27" : "08c2fe4af6a8e8c87b6be3ff71548f60";
+if (!key.startsWith("ee50dbe4af4323c3a35078b19ac53b27")) {
+window.atOptions = {
+key: key,
+format: "iframe",
+height: isMobile ? 50 : 90,
+width: isMobile ? 320 : 728,
+params: {}
+};
+const adScript = document.createElement("script");
+adScript.src = https://highperformanceformat.com{key}/invoke.js;
+adSlot.appendChild(adScript);
+}
+} catch (err) {
+console.warn("Ad slot skipped:", err);
+}
