@@ -81,10 +81,22 @@ try{if(localStorage.getItem("tagmingle_18plus_accepted")==="true")document.getEl
 </script>
 
 <header>
-  <div class="brand-group">
-    <strong>TagMingle</strong>
-    <span id="online-badge"><span class="pulse-dot"></span> <span id="online-text">Connecting...</span></span>
-  </div>
+ <div class="brand-group">
+  <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:1.15rem;letter-spacing:-0.02em;">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <defs>
+        <linearGradient id="tm-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#6366f1"/>
+        </linearGradient>
+      </defs>
+      <rect width="24" height="24" rx="6" fill="url(#tm-grad)"/>
+      <path d="M9.5 7L8.5 17M15.5 7L14.5 17M6.5 10H18M6 14H17.5" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <span style="background:linear-gradient(90deg,#38bdf8,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">TagMingle</span>
+  </span>
+  <span id="online-badge"><span class="pulse-dot"></span> <span id="online-text">Connecting...</span></span>
+</div>
   <div class="header-right">
     <span id="status">Tap Find Stranger</span>
     <button id="report-btn" type="button" onclick="reportStranger()">Report</button>
