@@ -231,15 +231,52 @@ function initChatApp(){
 if(typeof io!=="undefined")initChatApp();
 
 // Responsive Ad Loader (Replace PASTE_YOUR_... with your Adsterra keys)
-try{
-  const adSlot=document.getElementById("ad-banner-slot"),isMobile=window.innerWidth<768;
-  const key=isMobile?"ee50dbe4af4323c3a35078b19ac53b27":"08c2fe4af6a8e8c87b6be3ff71548f60";
-  if(!key.startsWith("PASTE_")){
-    window.atOptions={key:key,format:"iframe",height:isMobile?50:90,width:isMobile?320:728,params:{}};
-    const adScript=document.createElement("script");adScript.src=`https://highperformanceformat.com{key}/invoke.js`;
-    adSlot.appendChild(adScript);
+try {
+  const adSlot = document.getElementById("ad-banner-slot");
+  const isMobile = window.innerWidth < 768;
+
+  const config = isMobile
+    ? {
+        key: "ee50dbe4af4323c3a35078b19ac53b27",
+        domain: "https://brijmohan.org/22/ee50dbe4af4323c3a35078b19ac53b27",
+        w: 320,
+        h: 50
+      }
+    : {
+        key: "08c2fe4af6a8e8c87b6be3ff71548f60",
+        domain: "https://brijmohan.org/22/08c2fe4af6a8e8c87b6be3ff71548f60",
+        w: 728,
+        h: 90
+      };
+
+  if (config.key && !config.key.startsWith("PASTE_")) {
+    const iframe = document.createElement("iframe");
+    iframe.width = config.w;
+    iframe.height = config.h;
+    iframe.style.border = "none";
+    iframe.style.overflow = "hidden";
+    iframe.scrolling = "no";
+    iframe.srcdoc = `
+      <!DOCTYPE html>
+      <html>
+      <body style="margin:0;padding:0;overflow:hidden;background:transparent;">
+        <script type="text/javascript">
+          atOptions = {
+            'key' : '${config.key}',
+            'format' : 'iframe',
+            'height' : ${config.h},
+            'width' : ${config.w},
+            'params' : {}
+          };
+        <\/script>
+        <script type="text/javascript" src="https://${config.domain}/${config.key}/invoke.js"><\/script>
+      </body>
+      </html>
+    `;
+    adSlot.style.minHeight = config.h + "px";
+    adSlot.appendChild(iframe);
   }
-}catch(e){}
+} catch (e) {}
 </script>
 </body>
 </html>
