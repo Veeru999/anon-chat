@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnonChat - Talk to Strangers with Shared Interests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #1e293b; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; gap: 10px; }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    #online-badge { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .pulse-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; display: inline-block; animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    #status { font-size: 0.88rem; color: #38bdf8; text-align: right; }
+
+    /* Ad Banner Slot */
+    #ad-banner-slot { background: #162032; border-bottom: 1px solid #334155; min-height: 54px; display: flex; justify-content: center; align-items: center; padding: 6px 12px; text-align: center; }
+    .ad-placeholder { border: 1px dashed #475569; color: #64748b; font-size: 0.75rem; padding: 6px 16px; border-radius: 6px; width: 100%; max-width: 728px; }
+
+    /* Interests & Tag Chips */
+    #interests-section { background: #1e293b; padding: 10px 20px; border-bottom: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
+    .input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .input-row label { font-size: 0.85rem; color: #cbd5e1; font-weight: 600; }
+    #interests-input { flex: 1; min-width: 200px; padding: 7px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.9rem; }
+    #chips-container { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip-label { font-size: 0.78rem; color: #94a3b8; margin-right: 4px; }
+    .tag-chip { background: #0f172a; color: #cbd5e1; border: 1px solid #475569; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; }
+    .tag-chip:hover { border-color: #38bdf8; color: #f8fafc; }
+    .tag-chip.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; font-weight: 600; }
+
+    /* Chat Area */
+    #chat-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 75%; padding: 10px 14px; border-radius: 12px; font-size: 0.95rem; word-wrap: break-word; }
+    .me { background: #2563eb; align-self: flex-end; }
+    .stranger { background: #334155; align-self: flex-start; }
+    .sys { align-self: center; font-size: 0.85rem; color: #94a3b8; text-align: center; background: #1e293b; padding: 6px 14px; border-radius: 20px; border: 1px solid #334155; }
+    .tag-highlight { color: #38bdf8; font-weight: 600; }
+
+    /* Typing Indicator */
+    #typing-indicator { padding: 4px 20px; font-size: 0.82rem; color: #94a3b8; font-style: italic; min-height: 20px; background: #0f172a; }
+
+    /* Footer Controls */
+    footer { background: #1e293b; padding: 12px; display: flex; gap: 8px; border-top: 1px solid #334155; }
+    button.action-btn { padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    #next-btn { background: #ef4444; color: white; }
+    #send-btn { background: #22c55e; color: white; }
+    #msg-input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; outline: none; }
+    input:disabled, button:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-group">
+      <strong>AnonChat</strong>
+      <span id="online-badge"><span class="pulse-dot"></span> <span id="online-count">1</span> online</span>
+    </div>
+    <span id="status">Pick tags & click "Find Stranger"</span>
+  </header>
+
+  <!-- AD BANNER SLOT: Replace the placeholder div below with your Adsterra / Monetag / PropellerAds script -->
+  <div id="ad-banner-slot">
+    <div class="ad-placeholder">
+      Ad Space (728x90 / Responsive Banner) — Paste your ad network code inside #ad-banner-slot
+    </div>
+  </div>
+
+  <div id="interests-section">
+    <div class="input-row">
+      <label for="interests-input">Your Interests:</label>
+      <input id="interests-input" type="text" placeholder="Tap tags below or type custom tags (comma separated)..." />
+    </div>
+    <div id="chips-container">
+      <span class="chip-label">Popular:</span>
+      <button type="button" class="tag-chip" data-tag="gaming">#Gaming</button>
+      <button type="button" class="tag-chip" data-tag="music">#Music</button>
+      <button type="button" class="tag-chip" data-tag="movies">#Movies</button>
+      <button type="button" class="tag-chip" data-tag="cricket">#Cricket</button>
+      <button type="button" class="tag-chip" data-tag="tech">#Tech</button>
+      <button type="button" class="tag-chip" data-tag="anime">#Anime</button>
+      <button type="button" class="tag-chip" data-tag="travel">#Travel</button>
+      <button type="button" class="tag-chip" data-tag="study">#Study</button>
+    </div>
+  </div>
+
+  <div id="chat-box"></div>
+  <div id="typing-indicator"></div>
+
+  <footer>
+    <button id="next-btn" class="action-btn">Find Stranger</button>
+    <input id="msg-input" type="text" placeholder="Type a message..." disabled />
+    <button id="send-btn" class="action-btn" disabled>Send</button>
+  </footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const chatBox = document.getElementById("chat-box");
+    const statusEl = document.getElementById("status");
+    const onlineCountEl = document.getElementById("online-count");
+    const typingIndicator = document.getElementById("typing-indicator");
+    const interestsInput = document.getElementById("interests-input");
+    const tagChips = document.querySelectorAll(".tag-chip");
+    const nextBtn = document.getElementById("next-btn");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    let typingTimeout = null;
+    let isTyping = false;
+
+    function getInterests() {
+      return [...new Set(
+        interestsInput.value
+          .split(",")
+          .map((tag) => tag.trim().toLowerCase())
+          .filter((tag) => tag.length > 0)
+      )];
+    }
+
+    function syncChipsWithInput() {
+      const currentTags = getInterests();
+      tagChips.forEach((chip) => {
+        const tag = chip.dataset.tag;
+        chip.classList.toggle("active", currentTags.includes(tag));
+      });
+    }
+
+    tagChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const tag = chip.dataset.tag;
+        let currentTags = getInterests();
+        if (currentTags.includes(tag)) {
+          currentTags = currentTags.filter((t) => t !== tag);
+        } else {
+          currentTags.push(tag);
+        }
+        interestsInput.value = currentTags.join(", ");
+        syncChipsWithInput();
+      });
+    });
+
+    interestsInput.addEventListener("input", syncChipsWithInput);
+
+    function addMessage(text, type, isHtml = false) {
+      const div = document.createElement("div");
+      div.className = "msg " + type;
+      if (isHtml) div.innerHTML = text;
+      else div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    nextBtn.onclick = () => {
+      chatBox.innerHTML = "";
+      typingIndicator.textContent = "";
+      socket.emit("find_stranger", getInterests());
+    };
+
+    function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+      socket.emit("send_message", text);
+      socket.emit("typing", false);
+      isTyping = false;
+      addMessage("You: " + text, "me");
+      msgInput.value = "";
+    }
+
+    sendBtn.onclick = sendMessage;
+
+    msgInput.addEventListener("input", () => {
+      if (!isTyping && msgInput.value.trim().length > 0) {
+        isTyping = true;
+        socket.emit("typing", true);
+      }
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        isTyping = false;
+        socket.emit("typing", false);
+      }, 1200);
+    });
+
+    msgInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    socket.on("online_count", (count) => {
+      onlineCountEl.textContent = count;
+    });
+
+    socket.on("waiting", ({ interests }) => {
+      statusEl.textContent = interests.length
+        ? `Searching (${interests.join(", ")})...`
+        : "Looking for a stranger...";
+      typingIndicator.textContent = "";
+      msgInput.disabled = true;
+      sendBtn.disabled = true;
+      nextBtn.textContent = "Searching...";
+    });
+
+    socket.on("matched", ({ commonTags }) => {
+      statusEl.textContent = "Connected!";
+      typingIndicator.textContent = "";
+      if (commonTags && commonTags.length > 0) {
+        addMessage(
+          `Connected! You both like: <span class="tag-highlight">#${commonTags.join(", #")}</span>`,
+          "sys",
+          true
+        );
+      } else {
+        addMessage("Connected with a random stranger. Say hi!", "sys");
+      }
+      msgInput.disabled = false;
+      sendBtn.disabled = false;
+      nextBtn.textContent = "Next";
+      msgInput.focus();
+    });
+
+    socket.on("partner_typing", (partnerIsTyping) => {
+      typingIndicator.textContent = partnerIsTyping ? "Stranger is typing..." : "";
+    });
+
+    socket.on("receive_message", (msg) => {
+      typingIndicator.textContent = "";
+      addMessage("Stranger: " + msg, "stranger");
+    });
+
+    socket.on("stranger_disconnected", () => {
+      
+      statusEl.textContent = "Stranger disconnected.";
+      typingIndicator.textContent = "";
+      addMessage("Stranger has disconnected.", "sys");
+      msgInput.disabled = true;
+      sendBtn.disabled = true;
+      nextBtn.textContent = "Find Stranger";
+    });
